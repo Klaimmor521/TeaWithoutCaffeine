@@ -2,53 +2,74 @@ import pandas as pd
 import os
 import django
 
+# 1. Указываем настройки Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
+
+# 2. Инициализируем Django (загружаем модели)
 django.setup()
 
-from api.models import Category, Type, Tone, Origin, Tea
+# 3. Импортируем модели
+from api.models import Tea, Category, Type, Tone, Origin
 
 def import_teas_from_excel(file_path):
     """
-    Импорт чаёв из Excel-файла в базу данных.
-    Ожидается, что файл содержит колонки:
-    Название, Кофеин, Категория, Тип, Вкус, Тонус, Эффект, Заметка
+    Полностью перезаписывает таблицу Tea данными из Excel.
+    Файл должен содержать колонки:
+    Название, Кофеин (не используется), Категория, Тип, Вкус, Тонус, Эффект, Заметка
     """
-    
+    # 4. Удаляем все старые записи о чаях
+    deleted_count = Tea.objects.count()
+    Tea.objects.all().delete()
+    print(f"🗑️ Удалено старых чаёв: {deleted_count}")
+
+    # 5. Читаем Excel
     df = pd.read_excel(file_path)
-    
+
+    # 6. Получаем или создаём стандартную страну происхождения
     default_origin, _ = Origin.objects.get_or_create(title='Не указано')
-    
-    total = 0
+
     created = 0
     skipped = 0
-    
+
+    # 7. Проходим по каждой строке
     for index, row in df.iterrows():
         name = row.get('Название')
         if pd.isna(name) or not str(name).strip():
             print(f"⚠️ Строка {index+2}: пропущена (нет названия)")
             skipped += 1
             continue
-        
+
+        name = name.strip()
+
+        # 8. Получаем или создаём категорию
         category_title = row.get('Категория')
-        if pd.isna(category_title):
+        if pd.isna(category_title) or not str(category_title).strip():
             category_title = 'Чай'
         category, _ = Category.objects.get_or_create(title=category_title.strip())
-        
+
+        # 9. Получаем или создаём тип
         type_title = row.get('Тип')
-        if pd.isna(type_title):
+        if pd.isna(type_title) or not str(type_title).strip():
             type_title = 'Другое'
         type_obj, _ = Type.objects.get_or_create(title=type_title.strip())
-        
+
+        # 10. Получаем или создаём тонус
         tone_title = row.get('Тонус')
-        if pd.isna(tone_title):
+        if pd.isna(tone_title) or not str(tone_title).strip():
             tone_title = 'Нейтрально'
         tone, _ = Tone.objects.get_or_create(title=tone_title.strip())
-        
+
+        # 11. Создаём чай
         tea = Tea(
-            name=name.strip(),
+            name=name,
             description=row.get('Заметка', '').strip() if pd.notna(row.get('Заметка')) else '',
             effect=row.get('Эффект', '').strip() if pd.notna(row.get('Эффект')) else '',
             taste=row.get('Вкус', '').strip() if pd.notna(row.get('Вкус')) else '',
+            category=category,
+            type=type_obj,
+            tone=tone,
+            origin=default_origin,
+            # Остальные поля оставляем пустыми
             brew_time=None,
             water_temp=None,
             age_for_drinking='',
@@ -56,19 +77,15 @@ def import_teas_from_excel(file_path):
             image_url='',
             shelf_life='',
             storage_conditions='',
-            category=category,
-            type=type_obj,
-            tone=tone,
-            origin=default_origin,
         )
         tea.save()
         created += 1
-        total += 1
-        print(f"✅ {created}. Импортирован: {tea.name}")
-    
+        print(f"✅ {created}. Добавлен: {tea.name}")
+
+    # 12. Итог
     print(f"\n📊 Итог:")
     print(f"   Всего строк в Excel: {len(df)}")
-    print(f"   Создано чаёв: {created}")
+    print(f"   Создано новых чаёв: {created}")
     print(f"   Пропущено (без названия): {skipped}")
     print(f"   Всего чаёв в базе: {Tea.objects.count()}")
 
