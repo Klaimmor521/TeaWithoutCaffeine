@@ -3,11 +3,10 @@
   max-width: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
-  display: block !important; /* Убиваем флексы от Vite, которые ломают верстку */
+  display: block !important;
   text-align: left !important;
 }
 
-/* Общие стили */
 html, body {
   margin: 0;
   padding: 0;
@@ -24,20 +23,18 @@ html, body {
   width: 100%;
 }
 
-/* Сетка (Контейнер для центрирования всего) */
 .container {
-  max-width: 1400px; /* Широкий формат */
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 40px; 
 }
 
-/* Шапка (Зеленая) */
 .header {
-  background-color: #8b9d77; 
+  background-color: #7B9669; 
   color: white;
   padding: 15px 0;
   box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-  width: 100%; /* Растягиваем от края до края */
+  width: 100%;
 }
 
 .header-content {
@@ -67,13 +64,11 @@ html, body {
   font-family: 'EB Garamond', Garamond, serif;
 }
 
-/* Основной контент */
 .main-content {
   padding-top: 40px;
   padding-bottom: 60px;
 }
 
-/* Поиск */
 .search-section {
   margin-bottom: 30px;
 }
@@ -90,24 +85,23 @@ html, body {
   width: 100%;
   max-width: 600px; 
   padding: 12px 15px;
-  font-size: 1.1rem; /* Сделали шрифт в поиске чуть крупнее */
-  background-color: #f2f2f2;
-  border: 1px solid #ccc;
+  font-size: 1.1rem;
+  background-color: #E6E6E6;
+  border: 1px solid gray;
   border-radius: 4px;
   outline: none;
-  font-family: sans-serif;
+  font-family: 'EB Garamond', Garamond, serif;
   color: #000000;
 }
 
 .search-input:focus {
-  border-color: #8b9d77;
+  border-color: #404E3B;
 }
 
 .search-input::placeholder {
-  color: #888888; 
+  color: #888888;
 }
 
-/* Блок фильтров (В одну линию) */
 .filters-section {
   margin-bottom: 30px;
 }
@@ -138,13 +132,12 @@ html, body {
   outline: none;
   color: #333;
   font-family: 'EB Garamond', Garamond, serif;
-  appearance: none; /* Убирает стандартную стрелочку браузера */
+  appearance: none;
 }
 .filter-select:hover {
-  color: #8b9d77;
+  color: #7B9669;
 }
 
-/* Активные теги (Зеленые овалы) */
 .active-tags-container {
   display: flex;
   flex-wrap: wrap;
@@ -153,11 +146,11 @@ html, body {
 }
 
 .active-chip {
-  background-color: #b9ccad; /* Светло-зеленый цвет тегов из макета */
+  background-color: #b9ccad;
   color: #2d3b25;
   padding: 6px 16px;
-  border-radius: 20px; /* Делает их овальными */
-  font-family: sans-serif;
+  border-radius: 20px;
+  font-family: 'EB Garamond', Garamond, serif;
   font-size: 0.9rem;
   display: flex;
   align-items: center;
@@ -175,29 +168,25 @@ html, body {
 }
 
 .result-count {
-  font-family: sans-serif;
+  font-family: 'EB Garamond', Garamond, serif;
   color: #777;
   margin-bottom: 20px;
 }
 
-/* Сетка карточек */
 .tea-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Карточки будут чуть пошире и ровнее */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 25px;
   width: 100%;
 }
 
-/* КАРТОЧКА - СТИЛЬ ПЕРГАМЕНТА */
-.parchment-card {
+.parchment-card 
+{
   background-image: url('/Tea_card_background.jpg');
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  background-color: #f7f1e3; /* запасной цвет */
-  /* background-blend-mode: overlay;  <-- убираем или пробуем multiply */
-  /* border: 1px solid #d6c9b0; */
-  /* border-radius: 12px; */
+  background-color: #f7f1e3;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
   padding: 20px;
   min-height: 200px;
@@ -212,10 +201,9 @@ html, body {
 .tea-name {
   margin: 0 0 10px 0;
   font-size: 1.4rem;
-  color: #3b2f2f; /* Темно-коричневый текст, лучше смотрится на бежевом */
+  color: #3B2F2F;
 }
 
-/* Теги внутри карточки (мелкие) */
 .card-tags {
   display: flex;
   gap: 6px;
@@ -224,55 +212,166 @@ html, body {
 }
 
 .card-tag {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid #d5c8b3;
+  background: #b9ccad83;
+  border: 1px solid #8B9D77;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 20px;
   font-size: 0.75rem;
-  font-family: sans-serif;
-  color: #5a4b4b;
+  font-family: 'EB Garamond', Garamond, serif;
+  color: #3B2F2F;
 }
 
 .tea-info p {
   margin: 6px 0;
   font-size: 0.95rem;
-  font-family: sans-serif;
+  font-family: 'EB Garamond', Garamond, serif;
   line-height: 1.4;
-  color: #443c3c;
+  color: #5A4B4B;
 }
 
 .tea-desc {
   margin-top: 10px !important;
   font-style: italic;
   font-family: 'EB Garamond', Garamond, serif !important;
-  color: #555 !important;
-  border-top: 1px dashed #d5c8b3;
+  color: #625650 !important;
+  border-top: 1px solid #D5C8B3;
   padding-top: 10px;
 }
 
-/* Служебные сообщения */
 .message {
   text-align: center;
   font-size: 1.2rem;
   margin-top: 50px;
-  font-family: sans-serif;
+  font-family: 'EB Garamond', Garamond, serif;
 }
 .error { color: #b73e3e; }
 
 .custom-bs-toggle {
   font-family: 'EB Garamond', Garamond, serif !important;
   font-size: 1.2rem !important;
-  border-color: #d5c8b3 !important; /* Рамка в цвет пергамента */
-  background-color: #fbf9f6 !important;
+  border-color: #D0BA9B !important;
+  background-color: #d0ba9b48 !important;
 }
 
-/* При наведении делаем легкий зеленый контур */
 .custom-bs-toggle:hover, .custom-bs-toggle:focus {
-  border-color: #8b9d77 !important; 
+  border-color: #bac8b1b9 !important; 
   box-shadow: 0 0 0 0.25rem rgba(139, 157, 119, 0.25) !important;
 }
 
-/* Чтобы менюшки Bootstrap не прилипали друг к другу */
 .filters-row .dropdown {
   margin-right: 15px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background-color: #f7f1e3;
+  background-image: url('/Tea_card_background.jpg');
+  background-size: cover;
+  max-width: 700px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 30px;
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  font-family: 'EB Garamond', Garamond, serif;
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #4a3a2c;
+  transition: transform 0.2s;
+  line-height: 1;
+}
+.modal-close:hover {
+  transform: rotate(90deg);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (min-width: 600px) {
+  .modal-body {
+    flex-direction: row;
+  }
+  .modal-image {
+    flex: 0 0 40%;
+  }
+  .modal-info {
+    flex: 1;
+    font-family: 'EB Garamond', Garamond, serif;
+  }
+}
+
+.modal-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.3);
+  border-radius: 12px;
+  min-height: 150px;
+}
+.modal-image img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.modal-image-placeholder {
+  font-size: 4rem;
+}
+
+.modal-info h2 {
+  margin-top: 0;
+  font-family: 'EB Garamond', Garamond, serif;
+  color: #3b2f2f;
+  border-bottom: 1px dashed #d5c8b3;
+  padding-bottom: 8px;
+}
+.modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.modal-tag {
+  background: #b9ccad83;
+  border: 1px solid #8B9D77;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-family: 'EB Garamond', Garamond, serif;
+  color: #3B2F2F;
+}
+.modal-info p {
+  margin: 8px 0;
+  font-family: 'EB Garamond', Garamond, serif;
+  line-height: 1.5;
+  color: #3e3a35;
+}
+.modal-info p strong {
+  color: #2d3b25;
 }

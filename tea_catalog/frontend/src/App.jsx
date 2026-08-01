@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
-import Dropdown from 'react-bootstrap/Dropdown'; // Подключаем сам компонент
-import 'bootstrap/dist/css/bootstrap.min.css';   // Подключаем стили Bootstrap! (ОБЯЗАТЕЛЬНО)
+import Dropdown from 'react-bootstrap/Dropdown';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const sortOptions = [
   { label: 'По алфавиту (А→Я)', value: 'name-asc' },
@@ -23,6 +24,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [selectedTea, setSelectedTea] = useState(null); 
+
   useEffect(() => {
     axios.get('http://127.0.0.1:8000/api/teas/')
       .then(response => {
@@ -35,6 +38,9 @@ export default function App() {
         setLoading(false);
       });
   }, []);
+
+  const openModal = (tea) => setSelectedTea(tea);
+  const closeModal = () => setSelectedTea(null);
 
   const allCategories = useMemo(() => [...new Set(teas.map(t => t.category?.title).filter(Boolean))], [teas]);
   const allTypes = useMemo(() => [...new Set(teas.map(t => t.type?.title).filter(Boolean))], [teas]);
@@ -188,7 +194,12 @@ export default function App() {
             <p className="result-count">Найдено напитков: {filteredDrinks.length}</p>
             <div className="tea-grid">
               {filteredDrinks.map(drink => (
-                <div key={drink.id} className="tea-card parchment-card">
+                <div 
+                  key={drink.id} 
+                  className="tea-card parchment-card"
+                  onClick={() => openModal(drink)}
+                  style={{ cursor: 'pointer' }}
+                >
                   <h3 className="tea-name">{drink.name}</h3>
                   <div className="card-tags">
                     {drink.category?.title && <span className="card-tag">{drink.category.title}</span>}
@@ -198,7 +209,6 @@ export default function App() {
                   <div className="tea-info">
                     {drink.taste && <p><strong>Вкус:</strong> {drink.taste}</p>}
                     {drink.effect && <p><strong>Эффект:</strong> {drink.effect}</p>}
-                    {drink.description && <p className="tea-desc">{drink.description}</p>}
                   </div>
                 </div>
               ))}
@@ -206,6 +216,56 @@ export default function App() {
           </>
         )}
       </main>
+      {/* Модальное окно */}
+      <AnimatePresence>
+        {selectedTea && (
+          <motion.div 
+            className="modal-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeModal}
+          >
+            <motion.div 
+              className="modal-content"
+              initial={{ scale: 0.9, opacity: 0, y: 30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 30 }}
+              transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button className="modal-close" onClick={closeModal}>✕</button>
+              <div className="modal-body">
+                <div className="modal-image">
+                  {selectedTea.image_url ? (
+                    <img src={selectedTea.image_url} alt={selectedTea.name} />
+                  ) : (
+                    <div className="modal-image-placeholder">🍵</div>
+                  )}
+                </div>
+                <div className="modal-info">
+                  <h2>{selectedTea.name}</h2>
+                  <div className="modal-tags">
+                    {selectedTea.category?.title && <span className="modal-tag">{selectedTea.category.title}</span>}
+                    {selectedTea.type?.title && <span className="modal-tag">{selectedTea.type.title}</span>}
+                    {selectedTea.tone?.title && <span className="modal-tag">{selectedTea.tone.title}</span>}
+                    {selectedTea.origin?.title && <span className="modal-tag">{selectedTea.origin.title}</span>}
+                  </div>
+                  <p><strong>Описание:</strong> {selectedTea.description || '—'}</p>
+                  <p><strong>Эффект:</strong> {selectedTea.effect || '—'}</p>
+                  <p><strong>Вкус:</strong> {selectedTea.taste || '—'}</p>
+                  {selectedTea.brew_time && <p><strong>Время заваривания:</strong> {selectedTea.brew_time} сек.</p>}
+                  {selectedTea.water_temp && <p><strong>Температура воды:</strong> {selectedTea.water_temp} °C</p>}
+                  {selectedTea.age_for_drinking && <p><strong>Рекомендуемый возраст:</strong> {selectedTea.age_for_drinking}</p>}
+                  {selectedTea.brewing_instruction && <p><strong>Инструкция:</strong> {selectedTea.brewing_instruction}</p>}
+                  {selectedTea.shelf_life && <p><strong>Срок годности:</strong> {selectedTea.shelf_life}</p>}
+                  {selectedTea.storage_conditions && <p><strong>Условия хранения:</strong> {selectedTea.storage_conditions}</p>}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
