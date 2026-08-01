@@ -375,3 +375,19 @@ html, body {
 .modal-info p strong {
   color: #2d3b25;
 }
+
+.dropdown-item:hover {
+  background-color: #b9ccad !important;
+  color: #2d3b25 !important;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+  background-color: #8b9d77 !important;
+  color: #ffffff !important;
+}
+
+.dropdown-item:focus {
+  background-color: #b9ccad !important;
+  color: #2d3b25 !important;
+}

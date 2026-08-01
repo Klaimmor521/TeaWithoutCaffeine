@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import axios from 'axios';
 import Dropdown from 'react-bootstrap/Dropdown';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -13,7 +13,94 @@ const sortOptions = [
   { label: 'Сначала нейтральные', value: 'tonus-neutral' },
 ];
 
-export default function App() {
+const AnimatedSortDropdown = ({ label, options, value, onSelect }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleToggle = (nextShow) => setIsOpen(nextShow);
+
+  const handleSelect = (val) => {
+    onSelect(val);
+    setIsOpen(false);
+  };
+
+  return (
+    <Dropdown show={isOpen} onToggle={handleToggle}>
+      <Dropdown.Toggle variant="light" className="custom-bs-toggle">
+        {label}
+      </Dropdown.Toggle>
+      <Dropdown.Menu>
+        <AnimatePresence mode="wait">
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              {options.map(opt => (
+                <Dropdown.Item
+                  key={opt.value}
+                  active={value === opt.value}
+                  onClick={() => handleSelect(opt.value)}
+                >
+                  {opt.label}
+                </Dropdown.Item>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Dropdown.Menu>
+    </Dropdown>
+  );
+};
+
+const AnimatedDropdown = ({ label, options, selected, filterType, onToggleFilter }) => 
+{
+  const [isOpen, setIsOpen] = useState(false);
+
+  const availableOptions = options.filter(opt => !selected.includes(opt));
+
+  const handleToggle = (nextShow) => setIsOpen(nextShow);
+
+  const handleSelect = (value) => {
+    onToggleFilter(filterType, value);
+    setIsOpen(false);
+  };
+
+  return (
+    <Dropdown show={isOpen} onToggle={handleToggle}>
+      <Dropdown.Toggle variant="light" className="custom-bs-toggle">
+        {label}
+      </Dropdown.Toggle>
+      
+      <Dropdown.Menu>
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
+              {availableOptions.length === 0 ? (
+                <Dropdown.Item disabled>Всё выбрано</Dropdown.Item>
+              ) : (
+                availableOptions.map(opt => (
+                  <Dropdown.Item key={opt} onClick={() => handleSelect(opt)}>
+                    {opt}
+                  </Dropdown.Item>
+                ))
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Dropdown.Menu>
+    </Dropdown>
+  );
+};
+
+export default function App() 
+{
   const [search, setSearch] = useState('');
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [selectedTypes, setSelectedTypes] = useState([]);
@@ -24,7 +111,23 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [selectedTea, setSelectedTea] = useState(null); 
+  const [selectedTea, setSelectedTea] = useState(null);
+
+  const audioRef = useRef(null);
+  useEffect(() => {
+    audioRef.current = new Audio('/sounds/paper_slide.wav');
+    audioRef.current.volume = 0.3;
+    audioRef.current.load();
+  }, []);
+
+  const playPaperSound = () => {
+    if (!audioRef.current) return;
+    
+    if (!audioRef.current.paused) return;
+    
+    audioRef.current.currentTime = 0;
+    audioRef.current.play().catch(err => console.warn(err));
+  };
 
   useEffect(() => {
     axios.get('http://127.0.0.1:8000/api/teas/')
@@ -39,8 +142,13 @@ export default function App() {
       });
   }, []);
 
-  const openModal = (tea) => setSelectedTea(tea);
-  const closeModal = () => setSelectedTea(null);
+  const openModal = (tea) => {
+    setSelectedTea(tea);
+    playPaperSound();
+  };
+  const closeModal = () => {
+    setSelectedTea(null);
+  };
 
   const allCategories = useMemo(() => [...new Set(teas.map(t => t.category?.title).filter(Boolean))], [teas]);
   const allTypes = useMemo(() => [...new Set(teas.map(t => t.type?.title).filter(Boolean))], [teas]);
@@ -92,32 +200,6 @@ export default function App() {
     return copy;
   }, [teas, search, selectedCategories, selectedTypes, selectedTonus, sortBy]);
 
-  // Вспомогательная функция для рендера Bootstrap Dropdown
-  const renderBootstrapDropdown = (label, options, selected, filterType) => {
-    const availableOptions = options.filter(opt => !selected.includes(opt));
-
-    return (
-      <Dropdown>
-        {/* variant="light" делает кнопку белой/светло-серой, чтобы не выбивалась из дизайна */}
-        <Dropdown.Toggle variant="light" id={`dropdown-${filterType}`} className="custom-bs-toggle">
-          {label}
-        </Dropdown.Toggle>
-
-        <Dropdown.Menu>
-          {availableOptions.length === 0 ? (
-            <Dropdown.Item disabled>Всё выбрано</Dropdown.Item>
-          ) : (
-            availableOptions.map(opt => (
-              <Dropdown.Item key={opt} onClick={() => toggleFilter(filterType, opt)}>
-                {opt}
-              </Dropdown.Item>
-            ))
-          )}
-        </Dropdown.Menu>
-      </Dropdown>
-    );
-  };
-
   return (
     <div className="app-container">
       <header className="header">
@@ -143,45 +225,82 @@ export default function App() {
 
         <section className="filters-section">
           <div className="filters-row">
-            {/* <div className="filter-title">
-              <span className="filter-icon">▽</span> Фильтры
-            </div> */}
 
-            {/* ВЫЗЫВАЕМ BOOTSTRAP DROPDOWNS */}
-            {renderBootstrapDropdown('Категория', allCategories, selectedCategories, 'category')}
-            {renderBootstrapDropdown('Тип', allTypes, selectedTypes, 'type')}
-            {renderBootstrapDropdown('Тонус', allTonus, selectedTonus, 'tonus')}
+            <AnimatedDropdown
+              label="Категория"
+              options={allCategories}
+              selected={selectedCategories}
+              filterType="category"
+              onToggleFilter={toggleFilter}
+            />
+            <AnimatedDropdown
+              label="Тип"
+              options={allTypes}
+              selected={selectedTypes}
+              filterType="type"
+              onToggleFilter={toggleFilter}
+            />
+            <AnimatedDropdown
+              label="Тонус"
+              options={allTonus}
+              selected={selectedTonus}
+              filterType="tonus"
+              onToggleFilter={toggleFilter}
+            />
 
-            {/* ОТДЕЛЬНЫЙ BOOTSTRAP DROPDOWN ДЛЯ СОРТИРОВКИ */}
-            <Dropdown>
-              <Dropdown.Toggle variant="light" id="dropdown-sort" className="custom-bs-toggle">
-                {sortOptions.find(opt => opt.value === sortBy)?.label || 'Сортировка'}
-              </Dropdown.Toggle>
-              <Dropdown.Menu>
-                {sortOptions.map(opt => (
-                  <Dropdown.Item
-                    key={opt.value}
-                    active={sortBy === opt.value} // Подсвечивает выбранный пункт
-                    onClick={() => setSortBy(opt.value)}
-                  >
-                    {opt.label}
-                  </Dropdown.Item>
-                ))}
-              </Dropdown.Menu>
-            </Dropdown>
+            <AnimatedSortDropdown
+              label={sortOptions.find(opt => opt.value === sortBy)?.label || 'Сортировка'}
+              options={sortOptions}
+              value={sortBy}
+              onSelect={setSortBy}
+            />
 
           </div>
 
           <div className="active-tags-container">
-            {selectedCategories.map(val => (
-              <span key={`cat-${val}`} className="active-chip">{val} <button onClick={() => toggleFilter('category', val)}>×</button></span>
-            ))}
-            {selectedTypes.map(val => (
-              <span key={`type-${val}`} className="active-chip">{val} <button onClick={() => toggleFilter('type', val)}>×</button></span>
-            ))}
-            {selectedTonus.map(val => (
-              <span key={`tonus-${val}`} className="active-chip">{val} <button onClick={() => toggleFilter('tonus', val)}>×</button></span>
-            ))}
+            <AnimatePresence>
+              {selectedCategories.map(val => (
+                <motion.span
+                  key={`cat-${val}`}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  className="active-chip"
+                >
+                  {val} <button onClick={() => toggleFilter('category', val)}>×</button>
+                </motion.span>
+              ))}
+            </AnimatePresence>
+
+            {/* Теги типов */}
+            <AnimatePresence>
+              {selectedTypes.map(val => (
+                <motion.span
+                  key={`type-${val}`}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  className="active-chip"
+                >
+                  {val} <button onClick={() => toggleFilter('type', val)}>×</button>
+                </motion.span>
+              ))}
+            </AnimatePresence>
+
+            {/* Теги тонуса */}
+            <AnimatePresence>
+              {selectedTonus.map(val => (
+                <motion.span
+                  key={`tonus-${val}`}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  className="active-chip"
+                >
+                  {val} <button onClick={() => toggleFilter('tonus', val)}>×</button>
+                </motion.span>
+              ))}
+            </AnimatePresence>
           </div>
         </section>
 
@@ -192,27 +311,42 @@ export default function App() {
         ) : (
           <>
             <p className="result-count">Найдено напитков: {filteredDrinks.length}</p>
-            <div className="tea-grid">
-              {filteredDrinks.map(drink => (
-                <div 
-                  key={drink.id} 
-                  className="tea-card parchment-card"
-                  onClick={() => openModal(drink)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <h3 className="tea-name">{drink.name}</h3>
-                  <div className="card-tags">
-                    {drink.category?.title && <span className="card-tag">{drink.category.title}</span>}
-                    {drink.type?.title && <span className="card-tag">{drink.type.title}</span>}
-                    {drink.tone?.title && <span className="card-tag">{drink.tone.title}</span>}
-                  </div>
-                  <div className="tea-info">
-                    {drink.taste && <p><strong>Вкус:</strong> {drink.taste}</p>}
-                    {drink.effect && <p><strong>Эффект:</strong> {drink.effect}</p>}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={filteredDrinks.length}
+                className="tea-grid"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+              >
+                {filteredDrinks.map((drink, index) => (
+                  <motion.div
+                    key={drink.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.1, delay: index * 0.005 }}
+                    className="tea-card parchment-card"
+                    onClick={() => openModal(drink)}
+                    style={{ cursor: 'pointer' }}
+                    whileHover={{ y: -4, boxShadow: '0 8px 16px rgba(0,0,0,0.15)' }}
+                    transition={{ type: 'spring', stiffness: 300 }}
+                  >
+                    <h3 className="tea-name">{drink.name}</h3>
+                    <div className="card-tags">
+                      {drink.category?.title && <span className="card-tag">{drink.category.title}</span>}
+                      {drink.type?.title && <span className="card-tag">{drink.type.title}</span>}
+                      {drink.tone?.title && <span className="card-tag">{drink.tone.title}</span>}
+                    </div>
+                    <div className="tea-info">
+                      {drink.taste && <p><strong>Вкус:</strong> {drink.taste}</p>}
+                      {drink.effect && <p><strong>Эффект:</strong> {drink.effect}</p>}
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </AnimatePresence>
           </>
         )}
       </main>
