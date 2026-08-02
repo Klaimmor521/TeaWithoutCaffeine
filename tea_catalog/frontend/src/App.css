@@ -391,3 +391,90 @@ html, body {
   background-color: #b9ccad !important;
   color: #2d3b25 !important;
 }
+
+/* ===== ФУТЕР ===== */
+.footer {
+  background-color: #8b9d77; /* в цвет хедера */
+  color: #f5f0e8;
+  padding: 40px 0 20px;
+  margin-top: 40px;
+  width: 100%;
+}
+
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.footer-column {
+  flex: 1 1 200px;
+  min-width: 180px;
+}
+
+.footer-column h4 {
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 6px;
+}
+
+.footer-logo {
+  height: 50px;
+  width: auto;
+  display: block;
+  margin-bottom: 10px;
+  filter: brightness(0) invert(1); /* делает логотип белым */
+}
+
+.footer-mission {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  opacity: 0.9;
+  font-family: 'EB Garamond', Garamond, serif;
+}
+
+.footer-socials {
+  display: flex;
+  flex-direction: row;
+  gap: 25px;
+}
+
+.footer-social-link {
+  color: #f5f0e8;
+  text-decoration: none;
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1rem;
+  transition: transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-social-link:hover {
+  transform: translateY(-1px);
+}
+
+.footer-bottom {
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 16px;
+  margin-top: 30px;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  font-family: 'EB Garamond', Garamond, serif;
+}
+
+.social-icon {
+  width: 40px;
+  height: 40px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.social-icon:hover {
+  transform: scale(1.1);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}

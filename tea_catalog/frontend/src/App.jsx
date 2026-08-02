@@ -350,6 +350,41 @@ export default function App()
           </>
         )}
       </main>
+
+      {/* Футер */}
+      <footer className="footer">
+        <div className="container footer-content">
+          <div className="footer-column">
+            <img src="/high-resolution-color-logo.png" alt="ZeroCaffeine" className="footer-logo" />
+            <p className="footer-mission">
+              Цель проекта — собрать в одном месте проверенную информацию о напитках без кофеина.
+            </p>
+          </div>
+
+          <div className="footer-column">
+            <h4>О проекте</h4>
+            <p>
+              Мы стараемся публиковать только актуальную и проверенную информацию.
+              Однако перед употреблением рекомендуем дополнительно консультироваться со специалистами.
+            </p>
+          </div>
+
+          <div className="footer-column">
+            <h4>Контакты</h4>
+            <div className="footer-socials">
+              <a href="https://t.me/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/telegram_icon.png" alt="Telegram" className="social-icon"/></a>
+              <a href="https://bsky.app/profile/klaimmor521.bsky.social" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/bluesky_icon.png" alt="BlueSky" className="social-icon"/></a>
+              <a href="https://vk.ru/aminaaslan" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/vk_icon.png" alt="VK" className="social-icon"/></a>
+              <a href="https://github.com/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/github_icon.png" alt="GitHub" className="social-icon"/></a>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p>© {new Date().getFullYear()} ZeroCaffeine. Все права защищены.</p>
+        </div>
+      </footer>
+      
       {/* Модальное окно */}
       <AnimatePresence>
         {selectedTea && (
