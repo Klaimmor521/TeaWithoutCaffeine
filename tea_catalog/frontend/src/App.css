@@ -285,7 +285,6 @@ html, body {
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  border-radius: 16px;
   padding: 30px;
   position: relative;
   box-shadow: 0 20px 40px rgba(0,0,0,0.4);
@@ -477,4 +476,93 @@ html, body {
 .social-icon:hover {
   transform: scale(1.1);
   filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 30px;
+  padding: 12px 0;
+}
+.pagination-btn {
+  background: #d5c8b3;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  color: #3b2f2f;
+}
+.pagination-btn:hover:not(:disabled) {
+  background: #b9ccad;
+  transform: scale(1.05);
+}
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pagination-pages {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pagination-page-btn {
+  background: transparent;
+  border: 1px solid #d5c8b3;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  color: #3b2f2f;
+}
+.pagination-page-btn:hover {
+  background: #b9ccad;
+  border-color: #8b9d77;
+  transform: scale(1.05);
+}
+.pagination-page-btn.active {
+  background: #8b9d77;
+  border-color: #8b9d77;
+  color: white;
+  font-weight: bold;
+}
+.pagination-ellipsis {
+  padding: 0 4px;
+  color: #8b9d77;
+  font-size: 1.2rem;
+}
+
+.reset-btn {
+  background: #d5c8b3;
+  border: none;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  color: #3b2f2f;
+}
+.reset-btn:hover {
+  background: #b9ccad;
+  transform: scale(1.02);
+}
+
+.filters-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filters-label {
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1.2rem;
+  color: #5a4b4b;
 }

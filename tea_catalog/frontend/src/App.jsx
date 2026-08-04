@@ -113,6 +113,8 @@ export default function App()
 
   const [selectedTea, setSelectedTea] = useState(null);
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   const audioRef = useRef(null);
   useEffect(() => {
     audioRef.current = new Audio('/sounds/paper_slide.wav');
@@ -154,7 +156,7 @@ export default function App()
   const allTypes = useMemo(() => [...new Set(teas.map(t => t.type?.title).filter(Boolean))], [teas]);
   const allTonus = useMemo(() => [...new Set(teas.map(t => t.tone?.title).filter(Boolean))], [teas]);
 
-  const toggleFilter = (filterType, value) => {
+  const toggleFilter = (filterType, value) => {    
     if (!value) return;
     switch (filterType) {
       case 'category': setSelectedCategories(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]); break;
@@ -163,6 +165,15 @@ export default function App()
       default: break;
     }
   };
+
+  const resetFilters = () => {
+      setSearch('');
+      setSelectedCategories([]);
+      setSelectedTypes([]);
+      setSelectedTonus([]);
+      setSortBy('name-asc');
+      setCurrentPage(1);
+    };
 
   const filteredDrinks = useMemo(() => {
     let drinks = teas;
@@ -200,6 +211,25 @@ export default function App()
     return copy;
   }, [teas, search, selectedCategories, selectedTypes, selectedTonus, sortBy]);
 
+  // Пагинация
+  const itemsPerPage = 20;
+  const totalPages = Math.ceil(filteredDrinks.length / itemsPerPage);
+  const paginatedDrinks = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filteredDrinks.slice(startIndex, startIndex + itemsPerPage);
+  }, [filteredDrinks, currentPage]);
+
+  useEffect(() => {
+    setTimeout(() => setCurrentPage(1), 0);
+  }, [search, selectedCategories, selectedTypes, selectedTonus, sortBy]);
+
+  useEffect(() => {
+    const grid = document.querySelector('.tea-grid');
+    if (grid) {
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [currentPage]);
+
   return (
     <div className="app-container">
       <header className="header">
@@ -224,6 +254,14 @@ export default function App()
         </section>
 
         <section className="filters-section">
+          <div className="filters-header">
+            <span className="filters-label">🔍 Фильтры</span>
+            {(search || selectedCategories.length > 0 || selectedTypes.length > 0 || selectedTonus.length > 0) && (
+              <button className="reset-btn" onClick={resetFilters}>
+                Сбросить ✕
+              </button>
+            )}
+          </div>
           <div className="filters-row">
 
             <AnimatedDropdown
@@ -320,7 +358,7 @@ export default function App()
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                {filteredDrinks.map((drink, index) => (
+                {paginatedDrinks.map((drink, index) => (
                   <motion.div
                     key={drink.id}
                     initial={{ opacity: 0, y: 10 }}
@@ -349,6 +387,52 @@ export default function App()
             </AnimatePresence>
           </>
         )}
+
+        {/* Пагинация */}
+        {totalPages > 1 && !loading && !error && (
+          <div className="pagination-container">
+            <button
+              className="pagination-btn"
+              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+            >
+              ←
+            </button>
+
+            <div className="pagination-pages">
+              {[...Array(totalPages)].map((_, idx) => {
+                const page = idx + 1;
+                if (
+                  page === 1 ||
+                  page === totalPages ||
+                  Math.abs(page - currentPage) <= 1
+                ) {
+                  return (
+                    <button
+                      key={page}
+                      className={`pagination-page-btn ${page === currentPage ? 'active' : ''}`}
+                      onClick={() => setCurrentPage(page)}
+                    >
+                      {page}
+                    </button>
+                  );
+                }
+                if (page === currentPage - 2 || page === currentPage + 2) {
+                  return <span key={page} className="pagination-ellipsis">…</span>;
+                }
+                return null;
+              })}
+            </div>
+
+            <button
+              className="pagination-btn"
+              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+            >
+              →
+            </button>
+          </div>
+        )}
       </main>
 
       {/* Футер */}
@@ -372,10 +456,10 @@ export default function App()
           <div className="footer-column">
             <h4>Контакты</h4>
             <div className="footer-socials">
-              <a href="https://t.me/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/telegram_icon.png" alt="Telegram" className="social-icon"/></a>
-              <a href="https://bsky.app/profile/klaimmor521.bsky.social" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/bluesky_icon.png" alt="BlueSky" className="social-icon"/></a>
-              <a href="https://vk.ru/aminaaslan" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/vk_icon.png" alt="VK" className="social-icon"/></a>
-              <a href="https://github.com/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/public/github_icon.png" alt="GitHub" className="social-icon"/></a>
+              <a href="https://t.me/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/telegram_icon.png" alt="Telegram" className="social-icon"/></a>
+              <a href="https://bsky.app/profile/klaimmor521.bsky.social" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/bluesky_icon.png" alt="BlueSky" className="social-icon"/></a>
+              <a href="https://vk.ru/aminaaslan" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/vk_icon.png" alt="VK" className="social-icon"/></a>
+              <a href="https://github.com/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/github_icon.png" alt="GitHub" className="social-icon"/></a>
             </div>
           </div>
         </div>
