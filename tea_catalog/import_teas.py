@@ -62,21 +62,21 @@ def import_teas_from_excel(file_path):
         # 11. Создаём чай
         tea = Tea(
             name=name,
-            description=row.get('Заметка', '').strip() if pd.notna(row.get('Заметка')) else '',
-            effect=row.get('Эффект', '').strip() if pd.notna(row.get('Эффект')) else '',
-            taste=row.get('Вкус', '').strip() if pd.notna(row.get('Вкус')) else '',
+            description=row.get('Заметка', ''),
+            effect=row.get('Эффект', ''),
+            taste=row.get('Вкус', ''),
+            brew_time=row.get('Время заваривания', ''),
+            water_temp=row.get('Температура воды', ''),
+            age_for_drinking=row.get('Рекомендуемый возраст', ''),
+            brewing_instruction=row.get('Инструкция', ''),
+            shelf_life=row.get('Срок годности', ''),
+            storage_conditions=row.get('Условия хранения', ''),
+            contraindications=row.get('Противопоказания', ''),
+            image_url=row.get('Изображение', ''),
             category=category,
             type=type_obj,
             tone=tone,
             origin=default_origin,
-            # Остальные поля оставляем пустыми
-            brew_time=None,
-            water_temp=None,
-            age_for_drinking='',
-            brewing_instruction='',
-            image_url='',
-            shelf_life='',
-            storage_conditions='',
         )
         tea.save()
         created += 1

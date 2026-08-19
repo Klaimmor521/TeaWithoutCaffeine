@@ -23,11 +23,11 @@ class OriginAdmin(admin.ModelAdmin):
 
 @admin.register(Tea)
 class TeaAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'category', 'type', 'tone', 'origin')
+    list_display = ('id', 'name', 'category', 'type', 'tone')
     list_filter = ('category', 'type', 'tone', 'origin')
     search_fields = ('name', 'description', 'effect', 'taste')
     fieldsets = (
-        (None, {
+        ('Основное', {
             'fields': ('name', 'description', 'effect', 'taste', 'age_for_drinking')
         }),
         ('Заваривание', {
@@ -35,6 +35,9 @@ class TeaAdmin(admin.ModelAdmin):
         }),
         ('Хранение', {
             'fields': ('shelf_life', 'storage_conditions')
+        }),
+        ('Противопоказания', {
+            'fields': ('contraindications',)
         }),
         ('Связи', {
             'fields': ('category', 'type', 'tone', 'origin')
