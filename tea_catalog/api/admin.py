@@ -23,12 +23,12 @@ class OriginAdmin(admin.ModelAdmin):
 
 @admin.register(Tea)
 class TeaAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'category', 'type', 'tone')
-    list_filter = ('category', 'type', 'tone', 'origin')
+    list_display = ('id', 'name', 'min_age', 'category', 'type', 'tone', 'display_origins')
+    list_filter = ('min_age', 'category', 'type', 'tone', 'origins')
     search_fields = ('name', 'description', 'effect', 'taste')
     fieldsets = (
         ('Основное', {
-            'fields': ('name', 'description', 'effect', 'taste', 'age_for_drinking')
+            'fields': ('name', 'description', 'effect', 'taste', 'age_for_drinking', 'min_age')
         }),
         ('Заваривание', {
             'fields': ('brew_time', 'water_temp', 'brewing_instruction')
@@ -40,9 +40,14 @@ class TeaAdmin(admin.ModelAdmin):
             'fields': ('contraindications',)
         }),
         ('Связи', {
-            'fields': ('category', 'type', 'tone', 'origin')
+            'fields': ('category', 'type', 'tone', 'origins')
         }),
         ('Изображение', {
             'fields': ('image_url',)
         }),
     )
+    filter_horizontal = ('origins',)
+
+    def display_origins(self, obj):
+        return ", ".join([o.title for o in obj.origins.all()])
+    display_origins.short_description = "Страны происхождения"

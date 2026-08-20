@@ -1,6 +1,7 @@
 import pandas as pd
 import os
 import django
+import re
 
 # 1. Указываем настройки Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
@@ -15,7 +16,9 @@ def import_teas_from_excel(file_path):
     """
     Полностью перезаписывает таблицу Tea данными из Excel.
     Файл должен содержать колонки:
-    Название, Кофеин (не используется), Категория, Тип, Вкус, Тонус, Эффект, Заметка
+    Название, Кофеин (не используется), Категория, Тип, Вкус, Тонус, Эффект, Заметка,
+    Время заваривания, Температура воды, Рекомендуемый возраст, Инструкция,
+    Срок годности, Условия хранения, Противопоказания, Изображение, Страны происхождения
     """
     # 4. Удаляем все старые записи о чаях
     deleted_count = Tea.objects.count()
@@ -25,13 +28,10 @@ def import_teas_from_excel(file_path):
     # 5. Читаем Excel
     df = pd.read_excel(file_path)
 
-    # 6. Получаем или создаём стандартную страну происхождения
-    default_origin, _ = Origin.objects.get_or_create(title='Не указано')
-
     created = 0
     skipped = 0
 
-    # 7. Проходим по каждой строке
+    # 6. Проходим по каждой строке
     for index, row in df.iterrows():
         name = row.get('Название')
         if pd.isna(name) or not str(name).strip():
@@ -41,25 +41,48 @@ def import_teas_from_excel(file_path):
 
         name = name.strip()
 
-        # 8. Получаем или создаём категорию
+        # --- ИЗВЛЕЧЕНИЕ МИНИМАЛЬНОГО ВОЗРАСТА ---
+        age_text = row.get('Рекомендуемый возраст', '')
+        min_age = None
+        if pd.notna(age_text) and str(age_text).strip():
+            match = re.search(r'\d+', str(age_text))
+            if match:
+                min_age = int(match.group())
+
+        # --- ПОЛУЧАЕМ ИЛИ СОЗДАЁМ КАТЕГОРИЮ ---
         category_title = row.get('Категория')
         if pd.isna(category_title) or not str(category_title).strip():
             category_title = 'Чай'
         category, _ = Category.objects.get_or_create(title=category_title.strip())
 
-        # 9. Получаем или создаём тип
+        # --- ПОЛУЧАЕМ ИЛИ СОЗДАЁМ ТИП ---
         type_title = row.get('Тип')
         if pd.isna(type_title) or not str(type_title).strip():
             type_title = 'Другое'
         type_obj, _ = Type.objects.get_or_create(title=type_title.strip())
 
-        # 10. Получаем или создаём тонус
+        # --- ПОЛУЧАЕМ ИЛИ СОЗДАЁМ ТОНУС ---
         tone_title = row.get('Тонус')
         if pd.isna(tone_title) or not str(tone_title).strip():
             tone_title = 'Нейтрально'
         tone, _ = Tone.objects.get_or_create(title=tone_title.strip())
 
-        # 11. Создаём чай
+        # --- ОБРАБОТКА СТРАН ПРОИСХОЖДЕНИЯ ---
+        origins_text = row.get('Страны происхождения', '')
+        origin_objects = []
+        if pd.notna(origins_text) and str(origins_text).strip():
+            # Разбиваем по запятой и убираем лишние пробелы
+            for origin_title in str(origins_text).split(','):
+                origin_title = origin_title.strip()
+                if origin_title:
+                    origin, _ = Origin.objects.get_or_create(title=origin_title)
+                    origin_objects.append(origin)
+        # Если страны не указаны, добавляем "Не указано"
+        if not origin_objects:
+            default_origin, _ = Origin.objects.get_or_create(title='Не указано')
+            origin_objects = [default_origin]
+
+        # --- СОЗДАЁМ ЧАЙ ---
         tea = Tea(
             name=name,
             description=row.get('Заметка', ''),
@@ -68,6 +91,7 @@ def import_teas_from_excel(file_path):
             brew_time=row.get('Время заваривания', ''),
             water_temp=row.get('Температура воды', ''),
             age_for_drinking=row.get('Рекомендуемый возраст', ''),
+            min_age=min_age,
             brewing_instruction=row.get('Инструкция', ''),
             shelf_life=row.get('Срок годности', ''),
             storage_conditions=row.get('Условия хранения', ''),
@@ -76,11 +100,14 @@ def import_teas_from_excel(file_path):
             category=category,
             type=type_obj,
             tone=tone,
-            origin=default_origin,
         )
         tea.save()
+
+        tea.origins.set(origin_objects)
+        tea.save()
+
         created += 1
-        print(f"✅ {created}. Добавлен: {tea.name}")
+        print(f"✅ {created}. Добавлен: {tea.name} (возраст: {min_age}, страны: {', '.join([o.title for o in origin_objects])})")
 
     # 12. Итог
     print(f"\n📊 Итог:")
@@ -90,5 +117,6 @@ def import_teas_from_excel(file_path):
     print(f"   Всего чаёв в базе: {Tea.objects.count()}")
 
 if __name__ == '__main__':
+    # Укажи свой путь к файлу
     FILE_PATH = 'C:/Users/Amina/Desktop/BRUH/Напитки без кофеина.xlsx'
     import_teas_from_excel(FILE_PATH)

@@ -497,13 +497,31 @@ html, body {
   margin-bottom: 10px;
   font-weight: normal;
 }
-.botanical-description p {
-  font-size: 1.15rem;
+.botanical-description {
+  margin: 35px 0;
+  text-align: center;
+  position: relative;
+}
+
+.botanical-description::before,
+.botanical-description::after {
+  content: '❦'; /* Классический типографический символ */
+  display: block;
+  color: #a69a85; /* В цвет твоих разделительных линий */
+  font-size: 1.5rem;
+  margin: 10px 0;
+  opacity: 0.6;
+}
+
+.botanical-journal-text {
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1.3rem; /* Сделали чуть крупнее */
   line-height: 1.6;
-  color: #3e3a35;
-  text-align: center; /* Центрируем текст жестко */
-  text-indent: 0;     /* Убираем красную строку, она тут ломает симметрию */
-  margin-bottom: 20px;
+  color: #3b2f2f;
+  font-style: italic; /* Твоя идея с курсивом! */
+  text-align: center; 
+  padding: 0 15px;
+  margin: 0;
 }
 
 /* Панель с цифрами */

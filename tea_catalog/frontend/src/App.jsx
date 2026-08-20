@@ -364,12 +364,17 @@ export default function App()
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.1, delay: index * 0.005 }}
                     className="tea-card parchment-card"
                     onClick={() => openModal(drink)}
                     style={{ cursor: 'pointer' }}
                     whileHover={{ y: -4, boxShadow: '0 8px 16px rgba(0,0,0,0.15)' }}
-                    transition={{ type: 'spring', stiffness: 300 }}
+                    transition={{
+                      duration: 0.1,
+                      delay: index * 0.005,
+                      type: 'spring',
+                      stiffness: 300,
+                      damping: 20,  // можно добавить для мягкости
+                    }}
                   >
                     <h3 className="tea-name">{drink.name}</h3>
                     <div className="card-tags">
@@ -521,7 +526,11 @@ export default function App()
                   {selectedTea.category?.title && <span className="card-tag">{selectedTea.category.title}</span>}
                   {selectedTea.type?.title && <span className="card-tag">{selectedTea.type.title}</span>}
                   {selectedTea.tone?.title && <span className="card-tag">{selectedTea.tone.title}</span>}
-                  {selectedTea.origin?.title && <span className="card-tag">🌍 {selectedTea.origin.title}</span>}
+                  {selectedTea.origins && selectedTea.origins.length > 0 && (
+                    <span className="card-tag">
+                      🌍 {selectedTea.origins.map(o => o.title).join(', ')}
+                    </span>
+                  )}
                 </div>
 
                 {/* 6. ОПИСАНИЕ И ТЕКСТ */}
@@ -538,8 +547,7 @@ export default function App()
                   {/* Само описание */}
                   {selectedTea.description && (
                     <div className="botanical-description">
-                      <h3 className="section-title">Описание</h3>
-                      <p>{selectedTea.description}</p>
+                      <p className="botanical-journal-text">{selectedTea.description}</p>
                     </div>
                   )}
 
