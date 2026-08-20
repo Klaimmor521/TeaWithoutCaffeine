@@ -381,6 +381,12 @@ export default function App()
                       {drink.taste && <p><strong>Вкус:</strong> {drink.taste}</p>}
                       {drink.effect && <p><strong>Эффект:</strong> {drink.effect}</p>}
                     </div>
+                    {(drink.brew_time || drink.water_temp) && (
+                      <div className="tea-brew">
+                        {drink.brew_time && <span>⏱️ {drink.brew_time}</span>}
+                        {drink.water_temp && <span>🌡️ {drink.water_temp}</span>}
+                      </div>
+                    )}
                   </motion.div>
                 ))}
               </motion.div>
@@ -470,6 +476,7 @@ export default function App()
       </footer>
       
       {/* Модальное окно */}
+      {/* Модальное окно */}
       <AnimatePresence>
         {selectedTea && (
           <motion.div 
@@ -481,38 +488,88 @@ export default function App()
           >
             <motion.div 
               className="modal-content"
-              initial={{ scale: 0.9, opacity: 0, y: 30 }}
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 30 }}
-              transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button className="modal-close" onClick={closeModal}>✕</button>
-              <div className="modal-body">
-                <div className="modal-image">
+              <button className="modal-close" onClick={closeModal} title="Закрыть">✕</button>
+              
+              <div className="modal-body-botanical">
+                
+                {/* 1. ЗАГОЛОВОК */}
+                <h2 className="botanical-title">{selectedTea.name}</h2>
+                
+                {/* 2. ВЕРХНЯЯ ЛИНИЯ */}
+                <hr className="botanical-divider" />
+                
+                {/* 3. КАРТИНКА */}
+                <div className="botanical-image-container">
                   {selectedTea.image_url ? (
-                    <img src={selectedTea.image_url} alt={selectedTea.name} />
+                    <img src={selectedTea.image_url} alt={selectedTea.name} className="botanical-image" />
                   ) : (
-                    <div className="modal-image-placeholder">🍵</div>
+                    <div className="botanical-image-placeholder">🌿</div>
                   )}
                 </div>
-                <div className="modal-info">
-                  <h2>{selectedTea.name}</h2>
-                  <div className="modal-tags">
-                    {selectedTea.category?.title && <span className="modal-tag">{selectedTea.category.title}</span>}
-                    {selectedTea.type?.title && <span className="modal-tag">{selectedTea.type.title}</span>}
-                    {selectedTea.tone?.title && <span className="modal-tag">{selectedTea.tone.title}</span>}
-                    {selectedTea.origin?.title && <span className="modal-tag">{selectedTea.origin.title}</span>}
+
+                {/* 4. НИЖНЯЯ ЛИНИЯ */}
+                <hr className="botanical-divider" />
+
+                {/* 5. ТЕГИ (Твои любимые, выровненные по центру) */}
+                <div className="botanical-tags">
+                  {selectedTea.category?.title && <span className="card-tag">{selectedTea.category.title}</span>}
+                  {selectedTea.type?.title && <span className="card-tag">{selectedTea.type.title}</span>}
+                  {selectedTea.tone?.title && <span className="card-tag">{selectedTea.tone.title}</span>}
+                  {selectedTea.origin?.title && <span className="card-tag">🌍 {selectedTea.origin.title}</span>}
+                </div>
+
+                {/* 6. ОПИСАНИЕ И ТЕКСТ */}
+                <div className="botanical-content">
+                  
+                  {/* Кратко: Вкус и Эффект (по центру для красоты) */}
+                  {(selectedTea.taste || selectedTea.effect) && (
+                    <div className="botanical-taste-effect">
+                      {selectedTea.taste && <p><strong>Вкус:</strong> {selectedTea.taste}</p>}
+                      {selectedTea.effect && <p><strong>Эффект:</strong> {selectedTea.effect}</p>}
+                    </div>
+                  )}
+
+                  {/* Само описание */}
+                  {selectedTea.description && (
+                    <div className="botanical-description">
+                      <h3 className="section-title">Описание</h3>
+                      <p>{selectedTea.description}</p>
+                    </div>
+                  )}
+
+                  {/* Блок характеристик (иконки в ряд) */}
+                  {(selectedTea.brew_time || selectedTea.water_temp || selectedTea.shelf_life || selectedTea.age_for_drinking) && (
+                    <div className="botanical-stats">
+                      {selectedTea.brew_time && <span>⏱️ {selectedTea.brew_time}</span>}
+                      {selectedTea.water_temp && <span>🌡️ {selectedTea.water_temp}</span>}
+                      {selectedTea.age_for_drinking && <span>👶 {selectedTea.age_for_drinking}</span>}
+                      {selectedTea.shelf_life && <span>⏳ {selectedTea.shelf_life}</span>}
+                    </div>
+                  )}
+
+                  {/* Инструкции и хранение */}
+                  <div className="botanical-footer-info">
+                    {selectedTea.brewing_instruction && (
+                      <p><strong>Как заваривать:</strong> {selectedTea.brewing_instruction}</p>
+                    )}
+                    {selectedTea.storage_conditions && (
+                      <p><strong>Хранение:</strong> {selectedTea.storage_conditions}</p>
+                    )}
                   </div>
-                  <p><strong>Описание:</strong> {selectedTea.description || '—'}</p>
-                  <p><strong>Эффект:</strong> {selectedTea.effect || '—'}</p>
-                  <p><strong>Вкус:</strong> {selectedTea.taste || '—'}</p>
-                  {selectedTea.brew_time && <p><strong>Время заваривания:</strong> {selectedTea.brew_time} сек.</p>}
-                  {selectedTea.water_temp && <p><strong>Температура воды:</strong> {selectedTea.water_temp} °C</p>}
-                  {selectedTea.age_for_drinking && <p><strong>Рекомендуемый возраст:</strong> {selectedTea.age_for_drinking}</p>}
-                  {selectedTea.brewing_instruction && <p><strong>Инструкция:</strong> {selectedTea.brewing_instruction}</p>}
-                  {selectedTea.shelf_life && <p><strong>Срок годности:</strong> {selectedTea.shelf_life}</p>}
-                  {selectedTea.storage_conditions && <p><strong>Условия хранения:</strong> {selectedTea.storage_conditions}</p>}
+
+                  {/* Противопоказания */}
+                  {selectedTea.contraindications && (
+                    <div className="botanical-warning">
+                      <strong>⚠️ Противопоказания:</strong> {selectedTea.contraindications}
+                    </div>
+                  )}
+
                 </div>
               </div>
             </motion.div>
