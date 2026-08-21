@@ -287,7 +287,9 @@ export default function App()
 
         <section className="filters-section">
           <div className="filters-header">
-            <span className="filters-label">🔍 Фильтры</span>
+            <span className="filters-label">
+              <img src="/search.png" alt="Фильтры" className="icon" /> Фильтры
+            </span>
             {(search || selectedCategories.length > 0 || selectedTypes.length > 0 || selectedTonus.length > 0) && (
               <button className="reset-btn" onClick={resetFilters}>
                 Сбросить ✕
@@ -473,17 +475,31 @@ export default function App()
                     </div>
                     {(drink.brew_time || drink.water_temp) && (
                       <div className="tea-brew">
-                        {drink.brew_time && <span>⏱️ {drink.brew_time}</span>}
-                        {drink.water_temp && <span>🌡️ {drink.water_temp}</span>}
+                        {drink.brew_time && (
+                          <span>
+                            <img src="/time2.png" alt="Время" className="icon" /> {drink.brew_time}
+                          </span>
+                        )}
+                        {drink.water_temp && (
+                          <span>
+                            <img src="/temperatura.png" alt="Температура" className="icon" /> {drink.water_temp}
+                          </span>
+                        )}
                       </div>
                     )}
                     {(drink.min_age || (drink.origins && drink.origins.length > 0)) && (
                       <div className="tea-meta">
                         {drink.min_age && (
-                          <span className="tea-age">👶 {drink.age_for_drinking || `с ${drink.min_age} лет`}</span>
+                          <div className="tea-age">
+                            <span>
+                              <img src="/age.png" alt="Возраст" className="icon" /> {drink.age_for_drinking || `с ${drink.min_age} лет`}
+                            </span>
+                          </div>
                         )}
                         {drink.origins && drink.origins.length > 0 && (
-                          <span className="tea-origins">🌍 {drink.origins.map(o => o.title).join(', ')}</span>
+                          <span className="tea-origins">
+                            <img src="/planet.png" alt="Страны" className="icon" /> {drink.origins.map(o => o.title).join(', ')}
+                          </span>
                         )}
                       </div>
                     )}
@@ -644,15 +660,29 @@ export default function App()
                     </div>
                   )}
 
-                  {/* Блок характеристик (иконки в ряд) */}
+                  {/* Блок характеристик*/}
                   {(selectedTea.brew_time || selectedTea.water_temp || selectedTea.shelf_life || selectedTea.age_for_drinking) && (
                     <div className="botanical-stats">
-                      {selectedTea.brew_time && <span>⏱️ {selectedTea.brew_time}</span>}
-                      {selectedTea.water_temp && <span>🌡️ {selectedTea.water_temp}</span>}
-                      {selectedTea.min_age && (
-                        <span>{selectedTea.age_for_drinking || `с ${selectedTea.min_age} лет`}</span>
+                      {selectedTea.brew_time && (
+                        <span>
+                          <img src="/time2.png" alt="Время" className="icon" /> {selectedTea.brew_time}
+                        </span>
                       )}
-                      {selectedTea.shelf_life && <span>⏳ {selectedTea.shelf_life}</span>}
+                      {selectedTea.water_temp && (
+                        <span>
+                          <img src="/temperatura.png" alt="Температура" className="icon" /> {selectedTea.water_temp}
+                        </span>
+                      )}
+                      {selectedTea.age_for_drinking && (
+                        <span>
+                          <img src="/age.png" alt="Возраст" className="icon" /> {selectedTea.age_for_drinking}
+                        </span>
+                      )}
+                      {selectedTea.shelf_life && (
+                        <span>
+                          <img src="/time1.png" alt="Срок" className="icon" /> {selectedTea.shelf_life}
+                        </span>
+                      )}
                     </div>
                   )}
 
@@ -669,7 +699,9 @@ export default function App()
                   {/* Противопоказания */}
                   {selectedTea.contraindications && (
                     <div className="botanical-warning">
-                      <strong>⚠️ Противопоказания:</strong> {selectedTea.contraindications}
+                      <strong>
+                        <img src="/warning.png" alt="Противопоказания" className="icon" /> Противопоказания:
+                      </strong> {selectedTea.contraindications}
                     </div>
                   )}
 

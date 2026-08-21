@@ -968,3 +968,11 @@ html, body {
 .custom-select:hover {
   border-color: #8b9d77;
 }
+
+.icon {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+  margin-right: 6px;
+  display: inline-block;
+}
