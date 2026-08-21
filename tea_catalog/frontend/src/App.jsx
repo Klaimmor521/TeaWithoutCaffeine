@@ -13,6 +13,14 @@ const sortOptions = [
   { label: 'Сначала нейтральные', value: 'tonus-neutral' },
 ];
 
+const ageOptions = [
+  { label: 'Любой возраст', value: null },
+  { label: 'До 3 лет', value: 3 },
+  { label: 'До 6 лет', value: 6 },
+  { label: 'До 12 лет', value: 12 },
+  { label: 'До 18 лет', value: 18 },
+];
+
 const AnimatedSortDropdown = ({ label, options, value, onSelect }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -99,7 +107,7 @@ const AnimatedDropdown = ({ label, options, selected, filterType, onToggleFilter
   );
 };
 
-export default function App() 
+export default function App()
 {
   const [search, setSearch] = useState('');
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -114,6 +122,10 @@ export default function App()
   const [selectedTea, setSelectedTea] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
+
+  const [selectedOrigins, setSelectedOrigins] = useState([]);
+
+  const [selectedAge, setSelectedAge] = useState(null);
 
   const audioRef = useRef(null);
   useEffect(() => {
@@ -156,6 +168,16 @@ export default function App()
   const allTypes = useMemo(() => [...new Set(teas.map(t => t.type?.title).filter(Boolean))], [teas]);
   const allTonus = useMemo(() => [...new Set(teas.map(t => t.tone?.title).filter(Boolean))], [teas]);
 
+  const allOrigins = useMemo(() => {
+  const originsSet = new Set();
+  teas.forEach(tea => {
+      if (tea.origins) {
+        tea.origins.forEach(o => originsSet.add(o.title));
+      }
+    });
+    return [...originsSet];
+  }, [teas]);
+
   const toggleFilter = (filterType, value) => {    
     if (!value) return;
     switch (filterType) {
@@ -171,6 +193,8 @@ export default function App()
       setSelectedCategories([]);
       setSelectedTypes([]);
       setSelectedTonus([]);
+      setSelectedOrigins([]);
+      setSelectedAge(null);
       setSortBy('name-asc');
       setCurrentPage(1);
     };
@@ -189,6 +213,14 @@ export default function App()
     if (selectedCategories.length > 0) drinks = drinks.filter(d => selectedCategories.includes(d.category?.title));
     if (selectedTypes.length > 0) drinks = drinks.filter(d => selectedTypes.includes(d.type?.title));
     if (selectedTonus.length > 0) drinks = drinks.filter(d => selectedTonus.includes(d.tone?.title));
+    if (selectedAge) {
+      drinks = drinks.filter(d => d.min_age && d.min_age <= selectedAge);
+    }
+    if (selectedOrigins.length > 0) {
+      drinks = drinks.filter(d => 
+        d.origins && d.origins.some(o => selectedOrigins.includes(o.title))
+      );
+    }
 
     const copy = [...drinks];
     switch (sortBy) {
@@ -209,7 +241,7 @@ export default function App()
       default: break;
     }
     return copy;
-  }, [teas, search, selectedCategories, selectedTypes, selectedTonus, sortBy]);
+  }, [teas, search, selectedCategories, selectedTypes, selectedTonus, sortBy, selectedAge, selectedOrigins]);
 
   // Пагинация
   const itemsPerPage = 20;
@@ -287,6 +319,26 @@ export default function App()
             />
 
             <AnimatedSortDropdown
+              label={ageOptions.find(opt => opt.value === selectedAge)?.label || '👶 Возраст'}
+              options={ageOptions}
+              value={selectedAge}
+              onSelect={setSelectedAge}
+            />
+
+            {/* Фильтр по странам */}
+            <AnimatedDropdown
+              label="Страна"
+              options={allOrigins}
+              selected={selectedOrigins}
+              filterType="origin"
+              onToggleFilter={(type, value) => {
+                setSelectedOrigins(prev => 
+                  prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]
+                );
+              }}
+            />
+
+            <AnimatedSortDropdown
               label={sortOptions.find(opt => opt.value === sortBy)?.label || 'Сортировка'}
               options={sortOptions}
               value={sortBy}
@@ -339,6 +391,39 @@ export default function App()
                 </motion.span>
               ))}
             </AnimatePresence>
+
+            {/* Теги стран */}
+            <AnimatePresence>
+              {selectedOrigins.map(val => (
+                <motion.span
+                  key={`origin-${val}`}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  className="active-chip"
+                >
+                  {val} <button onClick={() => {
+                    setSelectedOrigins(prev => prev.filter(v => v !== val));
+                  }}>×</button>
+                </motion.span>
+              ))}
+            </AnimatePresence>
+
+            {/* Тег возраста (если выбран) */}
+            <AnimatePresence>
+              {selectedAge !== null && (
+                <motion.span
+                  key={`age-${selectedAge}`}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  className="active-chip"
+                >
+                  {ageOptions.find(opt => opt.value === selectedAge)?.label || `До ${selectedAge} лет`}
+                  <button onClick={() => setSelectedAge(null)}>×</button>
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
         </section>
 
@@ -373,7 +458,7 @@ export default function App()
                       delay: index * 0.005,
                       type: 'spring',
                       stiffness: 300,
-                      damping: 20,  // можно добавить для мягкости
+                      damping: 20,
                     }}
                   >
                     <h3 className="tea-name">{drink.name}</h3>
@@ -390,6 +475,16 @@ export default function App()
                       <div className="tea-brew">
                         {drink.brew_time && <span>⏱️ {drink.brew_time}</span>}
                         {drink.water_temp && <span>🌡️ {drink.water_temp}</span>}
+                      </div>
+                    )}
+                    {(drink.min_age || (drink.origins && drink.origins.length > 0)) && (
+                      <div className="tea-meta">
+                        {drink.min_age && (
+                          <span className="tea-age">👶 {drink.age_for_drinking || `с ${drink.min_age} лет`}</span>
+                        )}
+                        {drink.origins && drink.origins.length > 0 && (
+                          <span className="tea-origins">🌍 {drink.origins.map(o => o.title).join(', ')}</span>
+                        )}
                       </div>
                     )}
                   </motion.div>
@@ -527,9 +622,7 @@ export default function App()
                   {selectedTea.type?.title && <span className="card-tag">{selectedTea.type.title}</span>}
                   {selectedTea.tone?.title && <span className="card-tag">{selectedTea.tone.title}</span>}
                   {selectedTea.origins && selectedTea.origins.length > 0 && (
-                    <span className="card-tag">
-                      🌍 {selectedTea.origins.map(o => o.title).join(', ')}
-                    </span>
+                    <span className="card-tag">{selectedTea.origins.map(o => o.title).join(', ')}</span>
                   )}
                 </div>
 
@@ -556,7 +649,9 @@ export default function App()
                     <div className="botanical-stats">
                       {selectedTea.brew_time && <span>⏱️ {selectedTea.brew_time}</span>}
                       {selectedTea.water_temp && <span>🌡️ {selectedTea.water_temp}</span>}
-                      {selectedTea.age_for_drinking && <span>👶 {selectedTea.age_for_drinking}</span>}
+                      {selectedTea.min_age && (
+                        <span>{selectedTea.age_for_drinking || `с ${selectedTea.min_age} лет`}</span>
+                      )}
                       {selectedTea.shelf_life && <span>⏳ {selectedTea.shelf_life}</span>}
                     </div>
                   )}

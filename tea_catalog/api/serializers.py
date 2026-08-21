@@ -22,11 +22,10 @@ class OriginSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class TeaSerializer(serializers.ModelSerializer):
-    # Вложенные объекты для чтения (по желанию)
     category = CategorySerializer(read_only=True)
     type = TypeSerializer(read_only=True)
     tone = ToneSerializer(read_only=True)
-    origin = OriginSerializer(read_only=True)
+    origins = OriginSerializer(many=True, read_only=True)
 
     class Meta:
         model = Tea

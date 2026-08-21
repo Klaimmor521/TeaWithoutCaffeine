@@ -932,3 +932,39 @@ html, body {
   font-size: 1rem;
   color: #5a3b3b;
 }
+
+/* Возраст и страны в карточке */
+.tea-meta {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #625650;
+  border-top: 1px dashed #d5c8b3;
+  padding-top: 8px;
+}
+
+.tea-age,
+.tea-origins {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Кастомный select */
+.custom-select {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #d5c8b3;
+  background: #f9f5ef;
+  font-family: 'EB Garamond', Garamond, serif;
+  font-size: 1rem;
+  color: #3b2f2f;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.custom-select:hover {
+  border-color: #8b9d77;
+}
