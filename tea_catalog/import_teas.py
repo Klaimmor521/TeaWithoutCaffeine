@@ -12,6 +12,10 @@ django.setup()
 # 3. Импортируем модели
 from api.models import Tea, Category, Type, Tone, Origin
 
+def clean(value):
+    """Пустая ячейка Excel (NaN) -> пустая строка, остальное -> строка без лишних пробелов."""
+    return '' if pd.isna(value) else str(value).strip()
+
 def import_teas_from_excel(file_path):
     """
     Полностью перезаписывает таблицу Tea данными из Excel.
@@ -85,18 +89,18 @@ def import_teas_from_excel(file_path):
         # --- СОЗДАЁМ ЧАЙ ---
         tea = Tea(
             name=name,
-            description=row.get('Заметка', ''),
-            effect=row.get('Эффект', ''),
-            taste=row.get('Вкус', ''),
-            brew_time=row.get('Время заваривания', ''),
-            water_temp=row.get('Температура воды', ''),
-            age_for_drinking=row.get('Рекомендуемый возраст', ''),
+            description=clean(row.get('Заметка')),
+            effect=clean(row.get('Эффект')),
+            taste=clean(row.get('Вкус')),
+            brew_time=clean(row.get('Время заваривания')),
+            water_temp=clean(row.get('Температура воды')),
+            age_for_drinking=clean(row.get('Рекомендуемый возраст')),
             min_age=min_age,
-            brewing_instruction=row.get('Инструкция', ''),
-            shelf_life=row.get('Срок годности', ''),
-            storage_conditions=row.get('Условия хранения', ''),
-            contraindications=row.get('Противопоказания', ''),
-            image_url=row.get('Изображение', ''),
+            brewing_instruction=clean(row.get('Инструкция')),
+            shelf_life=clean(row.get('Срок годности')),
+            storage_conditions=clean(row.get('Условия хранения')),
+            contraindications=clean(row.get('Противопоказания')),
+            image_url=clean(row.get('Изображение')),
             category=category,
             type=type_obj,
             tone=tone,
@@ -117,6 +121,5 @@ def import_teas_from_excel(file_path):
     print(f"   Всего чаёв в базе: {Tea.objects.count()}")
 
 if __name__ == '__main__':
-    # Укажи свой путь к файлу
     FILE_PATH = 'C:/Users/Amina/Desktop/BRUH/Напитки без кофеина.xlsx'
     import_teas_from_excel(FILE_PATH)

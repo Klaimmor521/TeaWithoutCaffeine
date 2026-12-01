@@ -5,6 +5,8 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
+
 const sortOptions = [
   { label: 'По алфавиту (А→Я)', value: 'name-asc' },
   { label: 'По алфавиту (Я→А)', value: 'name-desc' },
@@ -15,10 +17,9 @@ const sortOptions = [
 
 const ageOptions = [
   { label: 'Любой возраст', value: null },
-  { label: 'До 3 лет', value: 3 },
-  { label: 'До 6 лет', value: 6 },
-  { label: 'До 12 лет', value: 12 },
-  { label: 'До 18 лет', value: 18 },
+  { label: 'Подходит с 3 лет', value: 3 },
+  { label: 'Подходит с 6 лет', value: 6 },
+  { label: 'Подходит с 12 лет', value: 12 },
 ];
 
 const AnimatedSortDropdown = ({ label, options, value, onSelect }) => {
@@ -129,7 +130,7 @@ export default function App()
 
   const audioRef = useRef(null);
   useEffect(() => {
-    audioRef.current = new Audio('/sounds/paper_slide.wav');
+    audioRef.current = new Audio(asset('sounds/paper_slide.wav'));
     audioRef.current.volume = 0.3;
     audioRef.current.load();
   }, []);
@@ -144,7 +145,7 @@ export default function App()
   };
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/teas/')
+    axios.get(asset('teas.json'))
       .then(response => {
         setTeas(response.data);
         setLoading(false);
@@ -198,6 +199,14 @@ export default function App()
       setSortBy('name-asc');
       setCurrentPage(1);
     };
+
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    selectedCategories.length > 0 ||
+    selectedTypes.length > 0 ||
+    selectedTonus.length > 0 ||
+    selectedOrigins.length > 0 ||
+    selectedAge !== null;
 
   const filteredDrinks = useMemo(() => {
     let drinks = teas;
@@ -253,7 +262,7 @@ export default function App()
 
   useEffect(() => {
     setTimeout(() => setCurrentPage(1), 0);
-  }, [search, selectedCategories, selectedTypes, selectedTonus, sortBy]);
+  }, [search, selectedCategories, selectedTypes, selectedTonus, selectedOrigins, selectedAge, sortBy]);
 
   useEffect(() => {
     const grid = document.querySelector('.tea-grid');
@@ -267,7 +276,7 @@ export default function App()
       <header className="header">
         <div className="container header-content">
           <div className="logo">
-            <img src="/high-resolution-color-logo.png" alt="ZeroCaffeine" className="logo-image" />
+            <img src={asset('high-resolution-color-logo.png')} alt="ZeroCaffeine" className="logo-image" />
           </div>
           <span className="header-subtitle">Справочник напитков без кофеина</span>
         </div>
@@ -288,9 +297,9 @@ export default function App()
         <section className="filters-section">
           <div className="filters-header">
             <span className="filters-label">
-              <img src="/search.png" alt="Фильтры" className="icon" /> Фильтры
+              <img src={asset('search.png')} alt="Фильтры" className="icon" /> Фильтры
             </span>
-            {(search || selectedCategories.length > 0 || selectedTypes.length > 0 || selectedTonus.length > 0) && (
+            {hasActiveFilters && (
               <button className="reset-btn" onClick={resetFilters}>
                 Сбросить ✕
               </button>
@@ -477,12 +486,12 @@ export default function App()
                       <div className="tea-brew">
                         {drink.brew_time && (
                           <span>
-                            <img src="/time2.png" alt="Время" className="icon" /> {drink.brew_time}
+                            <img src={asset('time2.png')} alt="Время" className="icon" /> {drink.brew_time}
                           </span>
                         )}
                         {drink.water_temp && (
                           <span>
-                            <img src="/temperatura.png" alt="Температура" className="icon" /> {drink.water_temp}
+                            <img src={asset('temperatura.png')} alt="Температура" className="icon" /> {drink.water_temp}
                           </span>
                         )}
                       </div>
@@ -492,13 +501,13 @@ export default function App()
                         {drink.min_age && (
                           <div className="tea-age">
                             <span>
-                              <img src="/age.png" alt="Возраст" className="icon" /> {drink.age_for_drinking || `с ${drink.min_age} лет`}
+                              <img src={asset('age.png')} alt="Возраст" className="icon" /> {drink.age_for_drinking || `с ${drink.min_age} лет`}
                             </span>
                           </div>
                         )}
                         {drink.origins && drink.origins.length > 0 && (
                           <span className="tea-origins">
-                            <img src="/planet.png" alt="Страны" className="icon" /> {drink.origins.map(o => o.title).join(', ')}
+                            <img src={asset('planet.png')} alt="Страны" className="icon" /> {drink.origins.map(o => o.title).join(', ')}
                           </span>
                         )}
                       </div>
@@ -561,7 +570,7 @@ export default function App()
       <footer className="footer">
         <div className="container footer-content">
           <div className="footer-column">
-            <img src="/high-resolution-color-logo.png" alt="ZeroCaffeine" className="footer-logo" />
+            <img src={asset('high-resolution-color-logo.png')} alt="ZeroCaffeine" className="footer-logo" />
             <p className="footer-mission">
               Цель проекта — собрать в одном месте проверенную информацию о напитках без кофеина.
             </p>
@@ -578,10 +587,10 @@ export default function App()
           <div className="footer-column">
             <h4>Контакты</h4>
             <div className="footer-socials">
-              <a href="https://t.me/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/telegram_icon.png" alt="Telegram" className="social-icon"/></a>
-              <a href="https://bsky.app/profile/klaimmor521.bsky.social" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/bluesky_icon.png" alt="BlueSky" className="social-icon"/></a>
-              <a href="https://vk.ru/aminaaslan" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/vk_icon.png" alt="VK" className="social-icon"/></a>
-              <a href="https://github.com/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src="/github_icon.png" alt="GitHub" className="social-icon"/></a>
+              <a href="https://t.me/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src={asset('telegram_icon.png')} alt="Telegram" className="social-icon"/></a>
+              <a href="https://bsky.app/profile/klaimmor521.bsky.social" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src={asset('bluesky_icon.png')} alt="BlueSky" className="social-icon"/></a>
+              <a href="https://vk.ru/aminaaslan" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src={asset('vk_icon.png')} alt="VK" className="social-icon"/></a>
+              <a href="https://github.com/Klaimmor521" target="_blank" rel="noopener noreferrer" className="footer-social-link"><img src={asset('github_icon.png')} alt="GitHub" className="social-icon"/></a>
             </div>
           </div>
         </div>
@@ -665,22 +674,22 @@ export default function App()
                     <div className="botanical-stats">
                       {selectedTea.brew_time && (
                         <span>
-                          <img src="/time2.png" alt="Время" className="icon" /> {selectedTea.brew_time}
+                          <img src={asset('time2.png')} alt="Время" className="icon" /> {selectedTea.brew_time}
                         </span>
                       )}
                       {selectedTea.water_temp && (
                         <span>
-                          <img src="/temperatura.png" alt="Температура" className="icon" /> {selectedTea.water_temp}
+                          <img src={asset('temperatura.png')} alt="Температура" className="icon" /> {selectedTea.water_temp}
                         </span>
                       )}
                       {selectedTea.age_for_drinking && (
                         <span>
-                          <img src="/age.png" alt="Возраст" className="icon" /> {selectedTea.age_for_drinking}
+                          <img src={asset('age.png')} alt="Возраст" className="icon" /> {selectedTea.age_for_drinking}
                         </span>
                       )}
                       {selectedTea.shelf_life && (
                         <span>
-                          <img src="/time1.png" alt="Срок" className="icon" /> {selectedTea.shelf_life}
+                          <img src={asset('time1.png')} alt="Срок" className="icon" /> {selectedTea.shelf_life}
                         </span>
                       )}
                     </div>
@@ -700,7 +709,7 @@ export default function App()
                   {selectedTea.contraindications && (
                     <div className="botanical-warning">
                       <strong>
-                        <img src="/warning.png" alt="Противопоказания" className="icon" /> Противопоказания:
+                        <img src={asset('warning.png')} alt="Противопоказания" className="icon" /> Противопоказания:
                       </strong> {selectedTea.contraindications}
                     </div>
                   )}
