@@ -121,5 +121,5 @@ def import_teas_from_excel(file_path):
     print(f"   Всего чаёв в базе: {Tea.objects.count()}")
 
 if __name__ == '__main__':
-    FILE_PATH = 'C:/Users/Amina/Desktop/BRUH/Напитки без кофеина.xlsx'
+    FILE_PATH = 'C:/Users/Amina/Desktop/BRUH/Напитки_без_кофеина_исправленная.xlsx'
     import_teas_from_excel(FILE_PATH)
