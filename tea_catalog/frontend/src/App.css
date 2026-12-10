@@ -440,16 +440,16 @@ html, body {
 
 .botanical-image-container {
   display: flex;
+  flex-direction: column; /* Выстраиваем элементы друг под другом */
+  align-items: center;    /* Центрируем по горизонтали */
   justify-content: center;
-  align-items: center;
-  margin: 25px 0;
-  min-height: 200px;
+  width: 100%;
+  margin-bottom: 15px;    /* Отступ снизу до разделителя */
 }
 .botanical-image {
-  max-height: 280px; /* Ограничиваем высоту, чтобы не занимала весь экран */
   max-width: 100%;
-  object-fit: contain; /* Важно: картинка не обрезается, а вписывается */
-  /* Убрали все рамки и фоны, чтобы прозрачные PNG смотрелись идеально, как на твоем макете */
+  height: auto;
+  border-radius: 4px;     /* Опционально: скругление углов фото */
 }
 .botanical-image-placeholder {
   font-size: 6rem;
@@ -976,3 +976,16 @@ html, body {
   margin-right: 6px;
   display: inline-block;
 }
+
+.botanical-credit {
+  font-size: 0.75rem;
+  opacity: 0.75;
+  margin: 8px 0 0 0;      /* Отступ только сверху от картинки */
+  text-align: center;
+  display: block;
+}
+.botanical-credit a { color: inherit; }
+
+.credits-list { list-style: none; padding: 0; margin: 0; max-height: 50vh; overflow-y: auto; font-size: 0.85rem; text-align: left; }
+.credits-list li { padding: 4px 0; border-bottom: 1px dotted rgba(0, 0, 0, 0.25); }
+.footer-link-btn { background: none; border: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }

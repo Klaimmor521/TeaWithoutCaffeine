@@ -6,6 +6,7 @@ import './App.css';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const asset = (path) => `${import.meta.env.BASE_URL}${path}`;
+const imgSrc = (u) => (/^https?:\/\//.test(u) ? u : asset(u));
 
 const sortOptions = [
   { label: 'По алфавиту (А→Я)', value: 'name-asc' },
@@ -119,6 +120,9 @@ export default function App()
   const [teas, setTeas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const [credits, setCredits] = useState({});
+  const [showCredits, setShowCredits] = useState(false);
 
   const [selectedTea, setSelectedTea] = useState(null);
 
@@ -270,6 +274,12 @@ export default function App()
       grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [currentPage]);
+
+  useEffect(() => {
+  axios.get(asset('credits.json'))
+    .then(res => setCredits(res.data))
+    .catch(() => {});
+  }, []);
 
   return (
     <div className="app-container">
@@ -582,6 +592,12 @@ export default function App()
               Мы стараемся публиковать только актуальную и проверенную информацию.
               Однако перед употреблением рекомендуем дополнительно консультироваться со специалистами.
             </p>
+
+            <p>
+              <button className="footer-link-btn" onClick={() => setShowCredits(true)}>
+                Источники изображений
+              </button>
+            </p>
           </div>
 
           <div className="footer-column">
@@ -632,7 +648,22 @@ export default function App()
                 {/* 3. КАРТИНКА */}
                 <div className="botanical-image-container">
                   {selectedTea.image_url ? (
-                    <img src={selectedTea.image_url} alt={selectedTea.name} className="botanical-image" />
+                    <>
+                      <img
+                        src={imgSrc(selectedTea.image_url)}
+                        alt={selectedTea.name}
+                        className="botanical-image"
+                        onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                      />
+                      {credits[selectedTea.image_url] && (
+                        <p className="botanical-credit">
+                          Фото: {credits[selectedTea.image_url].author || 'автор не указан'},{' '}
+                          <a href={credits[selectedTea.image_url].page} target="_blank" rel="noopener noreferrer">
+                            {credits[selectedTea.image_url].license}
+                          </a>
+                        </p>
+                      )}
+                    </>
                   ) : (
                     <div className="botanical-image-placeholder">🌿</div>
                   )}
@@ -715,6 +746,43 @@ export default function App()
                   )}
 
                 </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showCredits && (
+          <motion.div
+            className="modal-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowCredits(false)}
+          >
+            <motion.div
+              className="modal-content"
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button className="modal-close" onClick={() => setShowCredits(false)} title="Закрыть">✕</button>
+              <div className="modal-body-botanical">
+                <h2 className="botanical-title">Источники изображений</h2>
+                <hr className="botanical-divider" />
+                <p>Фотографии взяты с Wikimedia Commons и используются по свободным лицензиям.</p>
+                <ul className="credits-list">
+                  {Object.values(credits)
+                    .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+                    .map(c => (
+                      <li key={c.name}>
+                        <strong>{c.name}</strong>: {c.author || 'автор не указан'},{' '}
+                        <a href={c.page} target="_blank" rel="noopener noreferrer">{c.license}</a>
+                      </li>
+                    ))}
+                </ul>
               </div>
             </motion.div>
           </motion.div>

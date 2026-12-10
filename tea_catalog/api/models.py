@@ -35,7 +35,7 @@ class Tea(models.Model):
     shelf_life = models.CharField(max_length=100, blank=True, verbose_name="Срок годности")
     storage_conditions = models.TextField(blank=True, verbose_name="Условия хранения")
     contraindications = models.TextField(blank=True, verbose_name="Противопоказания")
-    image_url = models.URLField(blank=True, verbose_name="Ссылка на изображение")
+    image_url = models.CharField(max_length=300, blank=True, verbose_name="Изображение (путь или ссылка)")
     
     # Внешние ключи
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='teas', verbose_name="Категория")
